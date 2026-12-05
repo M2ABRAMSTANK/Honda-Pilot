@@ -26,9 +26,10 @@
   "signals": [
     {"id": "PILOT_RAW_0E_2203", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "hex" }, "name": "Raw first byte of 0E 22 2203"}
   ]},
-{ "hdr": "DA0E", "rax": "0E", "dbg": true, "cmd": {"22": "2240"}, "freq": 120, "filter": { "years": [2019] },
+{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2240"}, "freq": 120, "filter": { "years": [2019] },
   "signals": [
-    {"id": "PILOT_DONOR_18DA0EF1_18DAF10E_222240", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "hex" }, "name": "Honda donor probe 18DA0EF1 222240"}
+    {"id": "PILOT_DONOR_18DA0EF1_18DAF10E_222240", "path": "ECU",   "fmt": {           "len": 8,  "max": 255,        "unit": "hex"        }, "name": "Honda donor probe 18DA0EF1 222240", "hidden": true},
+    {"id": "PILOT_PCM_DIST_COUNTER",               "path": "Trips", "fmt": {"bix": 80, "len": 32, "max": 4294967295, "unit": "kilometers" }, "name": "PCM distance counter",              "description": "Cumulative distance reported by the PCM. It advances with driving distance. The reset event is unknown."}
   ]},
 { "hdr": "DA0E", "rax": "0E", "dbg": true, "cmd": {"22": "2300"}, "freq": 60,
   "signals": [
@@ -78,25 +79,50 @@
   "signals": [
     {"id": "PILOT_RAW_0E_2340", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 0E 22 2340", "description": "Captured to learn this reply's layout. Its listed contents: Status of Driving Inclination Sensor Learn; Cooling Control; Distance Traveled Since Battery Connected; Learn Condition; Fccomat; Start Clutch Status; Start Clutch Feedback Learn; Feedback Learn Error Code; State Of Feedback Learn; Start Clutch Status Diagnosis condition; Characteristic Status of Start Clutch; Sftcomat; Sft Error Code; Status of Initial Inclination Sensor Learn; ...."}
   ]},
-{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2610"}, "freq": 1, "dbgfilter": { "to": 2008, "years": [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2018], "from": 2020 },
+{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2610"}, "freq": 1, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2008, "years": [2010, 2011, 2012, 2013, 2014, 2015, 2016, 2018], "from": 2020 },
   "signals": [
     {"id": "PILOT_GENERATOR_PCM", "path": "Engine", "fmt": {"bix": 184, "len": 8, "max": 100, "mul": 100, "div": 255, "unit": "percent" }, "name": "Generator"},
     {"id": "PILOT_AC_CLUTCH_PCM", "path": "Engine", "fmt": {"bix": 262, "len": 1, "max": 1,                           "unit": "offon"   }, "name": "A/C clutch"}
   ]},
-{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2611"}, "freq": 5, "dbgfilter": { "to": 2016, "years": [2018], "from": 2020 },
+{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2610"}, "freq": 1, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RPM_PCM",        "path": "Engine",     "fmt": {"bix": 48,  "len": 16, "max": 16383.75,                         "div": 4,               "unit": "rpm"               }, "name": "Engine speed",                               "description": "PCM crankshaft speed. Paired 2019 Pilot readings agreed with standard engine speed. Layout adapted from https://github.com/Caldis/fl5-can-signals (CC BY-SA 4.0)."},
+    {"id": "PILOT_IAT_PCM",        "path": "Engine",     "fmt": {"bix": 104, "len": 8,  "max": 215,      "min": -40,                         "add": -40, "unit": "celsius"           }, "name": "Intake air temperature estimate",            "description": "Honda-family intake temperature layout. The sensor identity and calibration have not been independently verified on the 2019 Pilot. Layout adapted from https://github.com/Caldis/fl5-can-signals (CC BY-SA 4.0)."},
+    {"id": "PILOT_MAP_PCM",        "path": "Engine",     "fmt": {"bix": 120, "len": 8,  "max": 255,                                                      "unit": "kilopascal"        }, "name": "Intake manifold absolute pressure estimate", "description": "Pressure candidate from the Honda-family layout. It increased with mass airflow in paired 2019 Pilot samples. Layout adapted from https://github.com/Caldis/fl5-can-signals (CC BY-SA 4.0)."},
+    {"id": "PILOT_BARO_PCM",       "path": "Engine",     "fmt": {"bix": 136, "len": 8,  "max": 255,                                                      "unit": "kilopascal"        }, "name": "Barometric pressure",                        "description": "PCM pressure indication. Two 2019 Pilot readings matched standard barometric pressure at 96 kPa. Layout adapted from https://github.com/Caldis/fl5-can-signals (CC BY-SA 4.0)."},
+    {"id": "PILOT_SPEED_PCM",      "path": "Drivetrain", "fmt": {"bix": 144, "len": 8,  "max": 255,                                                      "unit": "kilometersPerHour" }, "name": "Vehicle speed",                              "description": "PCM vehicle speed. Both paired 2019 Pilot readings matched standard vehicle speed. Layout adapted from https://github.com/Caldis/fl5-can-signals (CC BY-SA 4.0)."},
+    {"id": "PILOT_IGN_ADV_PCM",    "path": "Engine",     "fmt": {"bix": 168, "len": 8,  "max": 63.5,     "min": -64,             "div": 2,   "add": -64, "unit": "degrees"           }, "name": "Ignition advance estimate",                  "description": "Honda-family ignition advance layout. The sampled Pilot values varied with engine load. Timing calibration remains unverified. Layout adapted from https://github.com/Caldis/fl5-can-signals (CC BY-SA 4.0)."},
+    {"id": "PILOT_SUPPLY_V_PCM",   "path": "Engine",     "fmt": {"bix": 176, "len": 8,  "max": 25.5,                             "div": 10,              "unit": "volts"             }, "name": "PCM supply voltage",                         "description": "Voltage reported by the powertrain control module. Paired 2019 Pilot samples agreed with standard module voltage. Layout adapted from https://github.com/Caldis/fl5-can-signals (CC BY-SA 4.0)."},
+    {"id": "PILOT_GENERATOR_PCM",  "path": "Engine",     "fmt": {"bix": 184, "len": 8,  "max": 100,                  "mul": 100, "div": 255,             "unit": "percent"           }, "name": "Generator",                                  "description": "Honda-family generator duty or load indication. A zero value may represent an inactive or unavailable output."},
+    {"id": "PILOT_AC_CLUTCH_PCM",  "path": "Engine",     "fmt": {"bix": 262, "len": 1,  "max": 1,                                                        "unit": "offon"             }, "name": "A/C clutch",                                 "description": "Honda-family A/C clutch control or status bit. Physical clutch engagement remains unverified."},
+    {"id": "PILOT_MAF_PCM",        "path": "Engine",     "fmt": {"bix": 272, "len": 16, "max": 655.35,                           "div": 100,             "unit": "gramsPerSecond"    }, "name": "Mass airflow",                               "description": "PCM airflow. Paired 2019 Pilot samples agreed with standard mass airflow. Layout adapted from https://github.com/Caldis/fl5-can-signals (CC BY-SA 4.0)."},
+    {"id": "PILOT_COOLANT_T2_PCM", "path": "Engine",     "fmt": {"bix": 304, "len": 8,  "max": 215,      "min": -40,                         "add": -40, "unit": "celsius"           }, "name": "Secondary coolant temperature estimate",     "description": "Temperature channel consistent with a secondary cooling-system sensor. Sensor location on the 2019 Pilot remains unverified. Layout adapted from https://github.com/Caldis/fl5-can-signals (CC BY-SA 4.0)."}
+  ]},
+{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2611"}, "freq": 5, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2016, "years": [2018], "from": 2020 },
   "signals": [
     {"id": "PILOT_FUEL_AIR_RATIO_PCM", "path": "Fuel",   "fmt": {           "len": 8,  "max": 255,                             "unit": "scalar" }, "name": "Fuel/air commanded equivalence ratio"},
     {"id": "PILOT_AIRGAS_RATIO_PCM",   "path": "Engine", "fmt": {"bix": 64, "len": 16, "max": 29.4, "mul": 29.4, "div": 65535, "unit": "scalar" }, "name": "Air/gas ratio"}
   ]},
-{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2612"}, "freq": 1, "dbgfilter": { "to": 2016, "years": [2018], "from": 2020 },
+{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2611"}, "freq": 5, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_0E_2611_B0",   "path": "ECU",    "fmt": {           "len": 8,  "max": 255,                             "unit": "hex"    }, "name": "Raw PCM 2611 byte 0",                "description": "This byte stayed zero while the standard commanded equivalence ratio was near one.",                                               "hidden": true},
+    {"id": "PILOT_AIRGAS_RATIO_PCM", "path": "Engine", "fmt": {"bix": 64, "len": 16, "max": 29.4, "mul": 29.4, "div": 65535, "unit": "scalar" }, "name": "Gasoline-equivalent air/fuel ratio", "description": "Scaled using a nominal gasoline stoichiometric ratio. The maximum value of 29.4 may indicate saturation or an unavailable value."}
+  ]},
+{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2612"}, "freq": 1, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2016, "years": [2018], "from": 2020 },
   "signals": [
     {"id": "PILOT_VTEC_VALVE_CTRL_PCM", "path": "Engine",       "fmt": {"bix": 175, "len": 1, "max": 1,   "unit": "offon"  }, "name": "VTEC valve control", "description": "VTEC works by switching between two (or sometimes three) different camshaft profiles by engaging or disengaging a mechanism that locks the valve rocker arms together. When VTEC is OFF, the engine operates using the standard cam profile, which is typically optimized for fuel efficiency and low-end torque. When VTEC is ON, the system switches to a high-performance cam profile that allows the valves to open wider and for a longer duration, enabling better airflow at higher RPMs for increased power."},
     {"id": "PILOT_CURRENT_GEAR_VAR_2",  "path": "Transmission", "fmt": {"bix": 352, "len": 8, "max": 255, "unit": "scalar" }, "name": "Current gear var.2"},
     {"id": "PILOT_CURRENT_GEAR_VAR_3",  "path": "Transmission", "fmt": {"bix": 368, "len": 8, "max": 255, "unit": "scalar" }, "name": "Current gear var.3"}
   ]},
+{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2612"}, "freq": 1, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_VTEC_VALVE_CTRL_PCM", "path": "Engine",       "fmt": {"bix": 175, "len": 1, "max": 1,   "unit": "offon"  }, "name": "VTEC valve control",   "description": "Honda-family variable valve control status. Mechanical valve position is unverified."},
+    {"id": "PILOT_CURRENT_GEAR_VAR_2",  "path": "Transmission", "fmt": {"bix": 352, "len": 8, "max": 255, "unit": "scalar" }, "name": "Current forward gear", "description": "Fifth and sixth gear were checked against engine speed and road speed. Other codes are unconfirmed."},
+    {"id": "PILOT_RAW_0E_2612_B46",     "path": "ECU",          "fmt": {"bix": 368, "len": 8, "max": 255, "unit": "hex"    }, "name": "Raw PCM 2612 byte 46", "description": "This byte stayed zero through observed fifth and sixth gear operation.",                              "hidden": true}
+  ]},
 { "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2613"}, "freq": 1, "dbgfilter": { "to": 2016, "years": [2018], "from": 2020 },
   "signals": [
-    {"id": "PILOT_AC_P", "path": "Climate", "fmt": {"bix": 120, "len": 16, "max": 4000, "unit": "kilopascal" }, "name": "A/C pressure"}
+    {"id": "PILOT_AC_P", "path": "Climate", "fmt": {"bix": 120, "len": 16, "max": 4000, "unit": "kilopascal" }, "name": "A/C pressure", "description": "The 2019 Pilot reported zero in the available samples. Zero may represent an inactive or unavailable pressure reading."}
   ]},
 { "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2615"}, "freq": 0.5, "dbgfilter": { "to": 2018, "from": 2020 },
   "signals": [
@@ -107,29 +133,33 @@
     {"id": "PILOT_ODO_PCM",   "path": "Trips",  "fmt": {"bix": 344, "len": 24, "max": 16777215, "unit": "kilometers" }, "name": "Odometer",                "suggestedMetric": "odometer"},
     {"id": "PILOT_RUNTM_PCM", "path": "Clocks", "fmt": {"bix": 368, "len": 16, "max": 65535,    "unit": "seconds"    }, "name": "Time since engine start", "description": "How long it's been since the engine started."}
   ]},
-{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2661"}, "freq": 0.25, "dbgfilter": { "to": 2018, "from": 2020 },
+{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2661"}, "freq": 0.25, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "from": 2020 },
   "signals": [
     {"id": "PILOT_FUELAIR_CAR_PCM", "path": "Engine", "fmt": {"bix": 64, "len": 16, "max": 29.4, "div": 2229.08163265, "unit": "scalar" }, "name": "Fuel/air commanded equivalence ratio"}
   ]},
+{ "hdr": "DA0E", "rax": "0E", "dbg": true, "cmd": {"22": "2661"}, "freq": 0.25, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_0E_2661_B8", "path": "ECU", "fmt": {"bix": 64, "len": 16, "max": 65535, "unit": "hex" }, "name": "Raw PCM 2661 word at byte 8", "description": "Unscaled diagnostic word. It stayed zero while the standard commanded equivalence ratio was near one."}
+  ]},
 { "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2662"}, "freq": 0.25, "dbgfilter": { "to": 2016, "years": [2018], "from": 2020 },
   "signals": [
-    {"id": "PILOT_KNOCK_CONTROL_PCM", "path": "ECU",    "fmt": {"bix": 80,  "len": 8, "max": 2,   "mul": 2,   "div": 255, "unit": "scalar"  }, "name": "Knock control"},
-    {"id": "PILOT_VTC_DUTY_PCM",      "path": "Engine", "fmt": {"bix": 224, "len": 8, "max": 100, "mul": 100, "div": 255, "unit": "percent" }, "name": "Variable valve timing duty"}
+    {"id": "PILOT_KNOCK_CONTROL_PCM", "path": "ECU",    "fmt": {"bix": 80,  "len": 8, "max": 2,   "mul": 2,   "div": 255, "unit": "scalar"  }, "name": "Knock control",              "description": "Honda-family knock-control index. Its physical calibration on the 2019 Pilot is unverified."},
+    {"id": "PILOT_VTC_DUTY_PCM",      "path": "Engine", "fmt": {"bix": 224, "len": 8, "max": 100, "mul": 100, "div": 255, "unit": "percent" }, "name": "Variable valve timing duty", "description": "Honda-family variable timing duty indication. The 2019 Pilot samples returned zero. Command versus feedback is unverified."}
   ]},
 { "hdr": "DA0E", "rax": "0E", "cmd": {"22": "2663"}, "freq": 1, "dbgfilter": { "to": 2018, "from": 2020 },
   "signals": [
-    {"id": "PILOT_MISFIRE_COUNT_1_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 160, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #1, variant 3"},
-    {"id": "PILOT_MISFIRE_COUNT_2_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 176, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #2, variant 3"},
-    {"id": "PILOT_MISFIRE_COUNT_3_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 192, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #3, variant 3"},
-    {"id": "PILOT_MISFIRE_COUNT_4_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 208, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #4, variant 3"},
-    {"id": "PILOT_MISFIRE_COUNT_5_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 224, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #5, variant 3"},
-    {"id": "PILOT_MISFIRE_COUNT_6_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 240, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #6, variant 3"},
-    {"id": "PILOT_MIS_1_PCM",                 "path": "ECU",    "fmt": {"bix": 272, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 1"},
-    {"id": "PILOT_MIS_2_PCM",                 "path": "ECU",    "fmt": {"bix": 288, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 2"},
-    {"id": "PILOT_MIS_3_PCM",                 "path": "ECU",    "fmt": {"bix": 304, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 3"},
-    {"id": "PILOT_MIS_4_PCM",                 "path": "ECU",    "fmt": {"bix": 320, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 4"},
-    {"id": "PILOT_MISFIRE_5_PCM",             "path": "ECU",    "fmt": {"bix": 336, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 5"},
-    {"id": "PILOT_MISFIRE_6_PCM",             "path": "ECU",    "fmt": {"bix": 352, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 6"}
+    {"id": "PILOT_MISFIRE_COUNT_1_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 160, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #1, variant 3", "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MISFIRE_COUNT_2_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 176, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #2, variant 3", "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MISFIRE_COUNT_3_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 192, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #3, variant 3", "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MISFIRE_COUNT_4_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 208, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #4, variant 3", "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MISFIRE_COUNT_5_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 224, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #5, variant 3", "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MISFIRE_COUNT_6_VAR_3_PCM", "path": "Engine", "fmt": {"bix": 240, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count #6, variant 3", "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MIS_1_PCM",                 "path": "ECU",    "fmt": {"bix": 272, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 1",   "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MIS_2_PCM",                 "path": "ECU",    "fmt": {"bix": 288, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 2",   "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MIS_3_PCM",                 "path": "ECU",    "fmt": {"bix": 304, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 3",   "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MIS_4_PCM",                 "path": "ECU",    "fmt": {"bix": 320, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 4",   "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MISFIRE_5_PCM",             "path": "ECU",    "fmt": {"bix": 336, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 5",   "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."},
+    {"id": "PILOT_MISFIRE_6_PCM",             "path": "ECU",    "fmt": {"bix": 352, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Misfire count, cylinder 6",   "description": "The 2019 Pilot has two groups of cylinder counters in this record. The count interval and reset event are unknown."}
   ]},
 { "hdr": "DA0E", "rax": "0E", "dbg": true, "cmd": {"22": "2666"}, "freq": 5,
   "signals": [
@@ -138,28 +168,29 @@
   ]},
 { "hdr": "DA0E", "rax": "0E", "cmd": {"22": "266C"}, "freq": 1, "dbgfilter": { "to": 2018, "from": 2020 },
   "signals": [
-    {"id": "PILOT_MISFIRE_COUNT_1_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 48, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #1, variant 1"},
-    {"id": "PILOT_MISFIRE_COUNT_2_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 56, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #2, variant 1"},
-    {"id": "PILOT_MISFIRE_COUNT_3_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 64, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #3, variant 1"},
-    {"id": "PILOT_MISFIRE_COUNT_4_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 72, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #4, variant 1"},
-    {"id": "PILOT_MISFIRE_COUNT_5_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 80, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #5, variant 1"},
-    {"id": "PILOT_MISFIRE_COUNT_6_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 88, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #6, variant 1"}
+    {"id": "PILOT_MISFIRE_COUNT_1_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 48, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #1, variant 1", "description": "The 2019 Pilot count interval and reset event are unknown. This record is distinct from the two counter groups in DID 2663."},
+    {"id": "PILOT_MISFIRE_COUNT_2_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 56, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #2, variant 1", "description": "The 2019 Pilot count interval and reset event are unknown. This record is distinct from the two counter groups in DID 2663."},
+    {"id": "PILOT_MISFIRE_COUNT_3_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 64, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #3, variant 1", "description": "The 2019 Pilot count interval and reset event are unknown. This record is distinct from the two counter groups in DID 2663."},
+    {"id": "PILOT_MISFIRE_COUNT_4_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 72, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #4, variant 1", "description": "The 2019 Pilot count interval and reset event are unknown. This record is distinct from the two counter groups in DID 2663."},
+    {"id": "PILOT_MISFIRE_COUNT_5_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 80, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #5, variant 1", "description": "The 2019 Pilot count interval and reset event are unknown. This record is distinct from the two counter groups in DID 2663."},
+    {"id": "PILOT_MISFIRE_COUNT_6_VAR_1_PCM", "path": "Engine", "fmt": {"bix": 88, "len": 8, "max": 255, "unit": "scalar" }, "name": "Misfire count #6, variant 1", "description": "The 2019 Pilot count interval and reset event are unknown. This record is distinct from the two counter groups in DID 2663."}
   ]},
-{ "hdr": "DA0E", "rax": "0E", "dbg": true, "cmd": {"22": "266D"}, "freq": 120, "filter": { "years": [2019] },
+{ "hdr": "DA0E", "rax": "0E", "cmd": {"22": "266D"}, "freq": 120, "filter": { "years": [2019] },
   "signals": [
-    {"id": "PILOT_RAW_0E_266D", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "hex" }, "name": "Raw first byte of 0E 22 266D"}
+    {"id": "PILOT_RAW_0E_266D",        "path": "ECU",    "fmt": {           "len": 8, "max": 255,                               "unit": "hex"     }, "name": "Raw first byte of 0E 22 266D",         "hidden": true},
+    {"id": "PILOT_AF_HEATER_DUTY_PCM", "path": "Engine", "fmt": {"bix": 72, "len": 8, "max": 127.5, "div": 2, "nullmax": 100.5, "unit": "percent" }, "name": "Air/fuel sensor heater duty estimate", "description": "Honda-family heater duty interpretation. All observed 2019 Pilot readings were zero. Zero may indicate an inactive or unavailable output. The sensor bank and active calibration are unconfirmed. Values above 100 percent are omitted."}
   ]},
 { "hdr": "DA0E", "rax": "0E", "dbg": true, "cmd": {"22": "E50A"}, "freq": 60,
   "signals": [
-    {"id": "PILOT_RAW_0E_E50A", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 0E 22 E50A", "description": "Captured to learn this reply's layout. Its listed contents: Invalid Judgement; Refrence Search Judgement."}
+    {"id": "PILOT_RAW_0E_E50A", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 0E 22 E50A", "description": "Raw first byte of the invalid and reference-search judgement record. The 2019 Pilot returned an incomplete positive reply. Individual judgement fields are unmapped."}
   ]},
 { "hdr": "DA0E", "rax": "0E", "dbg": true, "cmd": {"22": "E50B"}, "freq": 60,
   "signals": [
-    {"id": "PILOT_RAW_0E_E50B", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 0E 22 E50B", "description": "Captured to learn this reply's layout. Its listed contents: 2nd Retry Judgement; 3rd Retry Judgement; 4th Retry Judgement; 5th Retry Judgement; 6th Retry Judgement; 7th Retry Judgement; Low Retry Judgement; Rvs Retry Judgement."}
+    {"id": "PILOT_RAW_0E_E50B", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 0E 22 E50B", "description": "Raw first byte of the retry judgement record. The 2019 Pilot returned an incomplete positive reply. Individual retry fields are unmapped."}
   ]},
 { "hdr": "DA0E", "rax": "0E", "dbg": true, "cmd": {"22": "E50D"}, "freq": 60,
   "signals": [
-    {"id": "PILOT_RAW_0E_E50D", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 0E 22 E50D", "description": "Captured to learn this reply's layout. Its listed contents: 1ST_CORERROR."}
+    {"id": "PILOT_RAW_0E_E50D", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 0E 22 E50D", "description": "Raw first byte of the first correction error record. The 2019 Pilot returned an incomplete positive reply. The error field location is unknown."}
   ]},
 { "hdr": "DA0E", "rax": "0E", "dbg": true, "cmd": {"22": "E82A"}, "freq": 60,
   "signals": [
@@ -979,11 +1010,18 @@
     {"id": "PILOT_TT_RR", "path": "Tires", "fmt": {"bix": 208, "len": 8,  "max": 127,   "min": -128, "sign": true,                 "unit": "celsius"    }, "name": "Rear right tire temperature",  "suggestedMetric": "rearRightTireTemperature"},
     {"id": "PILOT_TT_RL", "path": "Tires", "fmt": {"bix": 216, "len": 8,  "max": 127,   "min": -128, "sign": true,                 "unit": "celsius"    }, "name": "Rear left tire temperature",   "suggestedMetric": "rearLeftTireTemperature"}
   ]},
-{ "hdr": "DA26", "rax": "26", "cmd": {"22": "6010"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA26", "rax": "26", "cmd": {"22": "6010"}, "freq": 60, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_26_6010",      "path": "ECU",   "fmt": {           "len": 8,  "max": 255,   "unit": "scalar"     }, "name": "Raw first byte of 26 22 6010",          "description": "Captured to learn this reply's layout. Its listed contents: Low Air Pressure Warning Threshold Reprogramming."},
     {"id": "PILOT_TP_WARNING_UPPER", "path": "Tires", "fmt": {"bix": 32, "len": 16, "max": 65535, "unit": "kilopascal" }, "name": "Upper tire-pressure warning threshold", "description": "Higher warning threshold in the second TPMS threshold pair. Honda documentation and the observed values support kPa. The observed second pair repeats the first. Axle order is unconfirmed."},
     {"id": "PILOT_TP_WARNING_LOWER", "path": "Tires", "fmt": {"bix": 48, "len": 16, "max": 65535, "unit": "kilopascal" }, "name": "Lower tire-pressure warning threshold", "description": "Lower warning threshold in the second TPMS threshold pair. Honda documentation and the observed values support kPa. The observed second pair repeats the first. Axle order is unconfirmed."}
+  ]},
+{ "hdr": "DA26", "rax": "26", "cmd": {"22": "6010"}, "freq": 60, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_TP_WARNING_PAIR1_UPPER", "path": "Tires", "fmt": {           "len": 16, "max": 65535, "unit": "kilopascal" }, "name": "Tire pressure warning threshold, first pair (upper)", "description": "First of two upper/lower pressure pairs. Both pairs match in the available 2019, 2020 and 2023 replies. Axle order is unknown."},
+    {"id": "PILOT_TP_WARNING_PAIR1_LOWER", "path": "Tires", "fmt": {"bix": 16, "len": 16, "max": 65535, "unit": "kilopascal" }, "name": "Tire pressure warning threshold, first pair (lower)", "description": "First of two upper/lower pressure pairs. Both pairs match in the available 2019, 2020 and 2023 replies. Axle order is unknown."},
+    {"id": "PILOT_TP_WARNING_UPPER",       "path": "Tires", "fmt": {"bix": 32, "len": 16, "max": 65535, "unit": "kilopascal" }, "name": "Upper tire-pressure warning threshold",               "description": "Higher warning threshold in the second TPMS threshold pair. Honda documentation and the observed values support kPa. The observed second pair repeats the first. Axle order is unconfirmed."},
+    {"id": "PILOT_TP_WARNING_LOWER",       "path": "Tires", "fmt": {"bix": 48, "len": 16, "max": 65535, "unit": "kilopascal" }, "name": "Lower tire-pressure warning threshold",               "description": "Lower warning threshold in the second TPMS threshold pair. Honda documentation and the observed values support kPa. The observed second pair repeats the first. Axle order is unconfirmed."}
   ]},
 { "hdr": "DA28", "pri": "14", "fcm1": true, "dbg": true, "cmd": {"22": "4A7A"}, "freq": 120, "filter": { "years": [2019] },
   "signals": [
@@ -1007,35 +1045,58 @@
   ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4000"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4000", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4000", "description": "Captured to learn this reply's layout. Its listed contents: Variant capability block (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4000", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4000", "description": "On the 2019 Pilot this reads the VSA variant configuration record. This signal displays only the first data byte."}
   ]},
-{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4001"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4001"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_28_4001", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4001", "description": "Captured to learn this reply's layout. Its listed contents: Diagnostic state/support block (unconfirmed)."}
   ]},
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4001"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_28_4001",   "path": "ECU",      "fmt": {            "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Raw first byte of 28 22 4001", "description": "On the 2019 Pilot this reads the VSA chassis state record. This signal displays only the first data byte.",                                                                                                        "hidden": true},
+    {"id": "PILOT_VSA_STEER_IDX", "path": "Movement", "fmt": {"bix": 161, "len": 15, "max": 32767, "unit": "scalar" }, "name": "VSA steering position index",  "description": "Steering-related raw index from the lower 15 bits. The high bit and conversion to steering angle are unverified. Adapted from Caldis, FL5 CAN signals (CC BY-SA 4.0), https://github.com/Caldis/fl5-can-signals."}
+  ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4002"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4002", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4002", "description": "Captured to learn this reply's layout. Its listed contents: Scaled parameter readback (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4002", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4002", "description": "On the 2019 Pilot this reads the VSA parameter readback. This signal displays only the first data byte."}
   ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4003"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4003", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4003", "description": "Captured to learn this reply's layout. Its listed contents: Diagnostic parameter/flag block (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4003", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4003", "description": "On the 2019 Pilot this reads the VSA diagnostic parameter and flag record. This signal displays only the first data byte."}
   ]},
-{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4004"}, "freq": 1, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4004"}, "freq": 1, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
   "signals": [
     {"id": "PILOT_BRK_SW", "path": "Electrical", "fmt": {"bix": 127, "len": 1, "max": 1, "unit": "offon" }, "name": "Brake switch"}
   ]},
-{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4005"}, "freq": 1, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4004"}, "freq": 1, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_VSA_WHEEL_SPEED_1", "path": "Movement",   "fmt": {"bix": 64,  "len": 8, "max": 382.5, "mul": 1.5, "unit": "kilometersPerHour" }, "name": "Wheel speed channel 1 (estimated)", "description": "The four VSA channels track wheel motion. The 1.5 km/h step follows Civic Type R observations. Pilot wheel order and scale are unverified. Adapted from Caldis, FL5 CAN signals (CC BY-SA 4.0), https://github.com/Caldis/fl5-can-signals."},
+    {"id": "PILOT_VSA_WHEEL_SPEED_2", "path": "Movement",   "fmt": {"bix": 72,  "len": 8, "max": 382.5, "mul": 1.5, "unit": "kilometersPerHour" }, "name": "Wheel speed channel 2 (estimated)", "description": "The four VSA channels track wheel motion. The 1.5 km/h step follows Civic Type R observations. Pilot wheel order and scale are unverified. Adapted from Caldis, FL5 CAN signals (CC BY-SA 4.0), https://github.com/Caldis/fl5-can-signals."},
+    {"id": "PILOT_VSA_WHEEL_SPEED_3", "path": "Movement",   "fmt": {"bix": 80,  "len": 8, "max": 382.5, "mul": 1.5, "unit": "kilometersPerHour" }, "name": "Wheel speed channel 3 (estimated)", "description": "The four VSA channels track wheel motion. The 1.5 km/h step follows Civic Type R observations. Pilot wheel order and scale are unverified. Adapted from Caldis, FL5 CAN signals (CC BY-SA 4.0), https://github.com/Caldis/fl5-can-signals."},
+    {"id": "PILOT_VSA_WHEEL_SPEED_4", "path": "Movement",   "fmt": {"bix": 88,  "len": 8, "max": 382.5, "mul": 1.5, "unit": "kilometersPerHour" }, "name": "Wheel speed channel 4 (estimated)", "description": "The four VSA channels track wheel motion. The 1.5 km/h step follows Civic Type R observations. Pilot wheel order and scale are unverified. Adapted from Caldis, FL5 CAN signals (CC BY-SA 4.0), https://github.com/Caldis/fl5-can-signals."},
+    {"id": "PILOT_BRK_SW",            "path": "Electrical", "fmt": {"bix": 127, "len": 1, "max": 1,                 "unit": "offon"             }, "name": "Brake switch"}
+  ]},
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4005"}, "freq": 1, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
   "signals": [
     {"id": "PILOT_BRK_P", "path": "Electrical", "fmt": {"bix": 56, "len": 16, "max": 120, "add": -25, "unit": "bars" }, "name": "Brake pressure"}
   ]},
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4005"}, "freq": 1, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_BRK_P",    "path": "Electrical", "fmt": {"bix": 56,  "len": 16, "max": 120, "add": -25, "unit": "bars"       }, "name": "Brake pressure"},
+    {"id": "PILOT_VSA_BARO", "path": "Control",    "fmt": {"bix": 168, "len": 8,  "max": 255,             "unit": "kilopascal" }, "name": "VSA barometric pressure estimate", "description": "MY2019 fixtures give 101 to 103 kPa using the Civic Type R pressure scale. A simultaneous Pilot barometer reading would verify the estimate. Adapted from Caldis, FL5 CAN signals (CC BY-SA 4.0), https://github.com/Caldis/fl5-can-signals."}
+  ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4006"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4006", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4006", "description": "Captured to learn this reply's layout. Its listed contents: Diagnostic support/status block (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4006", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4006", "description": "On the 2019 Pilot this reads the VSA status and support record. This signal displays only the first data byte."}
   ]},
-{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4007"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4007"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_28_4007", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4007", "description": "Captured to learn this reply's layout. Its listed contents: Clutch Stroke Sensor Value; CRUISE CANCEL CLUTCH SWITCH STATUS; NEUTRAL SWITCH STATUS; BACK-UP LIGHT SWITCH (Input from CAN) (unconfirmed)."}
+  ]},
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4007"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_28_4007",     "path": "ECU",    "fmt": {           "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4007", "description": "On the 2019 Pilot this reads the VSA switch and input status record. This signal displays only the first data byte.",                                                                "hidden": true},
+    {"id": "PILOT_VSA_BRAKE_INPUT", "path": "Brakes", "fmt": {"bix": 77, "len": 1, "max": 1,   "unit": "offon"  }, "name": "VSA brake-related input",      "description": "Brake-related status bit. A direct pedal-switch interpretation remains unverified. Adapted from Caldis, FL5 CAN signals (CC BY-SA 4.0), https://github.com/Caldis/fl5-can-signals."}
   ]},
 { "hdr": "DA28", "rax": "28", "dbg": true, "cmd": {"22": "4008"}, "freq": 30,
   "signals": [
@@ -1043,27 +1104,27 @@
   ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4030"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4030", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4030", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 0: state view (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4030", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4030", "description": "On the 2019 Pilot this reads the VSA stored record 0, state view. This signal displays only the first data byte."}
   ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4031"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4031", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4031", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 0: data view (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4031", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4031", "description": "On the 2019 Pilot this reads the VSA stored record 0, data view. This signal displays only the first data byte."}
   ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4032"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4032", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4032", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 0: status view (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4032", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4032", "description": "On the 2019 Pilot this reads the VSA stored record 0, status view. This signal displays only the first data byte."}
   ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4033"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4033", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4033", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 1: state view (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4033", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4033", "description": "On the 2019 Pilot this reads the VSA stored record 1, state view. This signal displays only the first data byte."}
   ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4034"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4034", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4034", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 1: data view (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4034", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4034", "description": "On the 2019 Pilot this reads the VSA stored record 1, data view. This signal displays only the first data byte."}
   ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4035"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4035", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4035", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 1: status view (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4035", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4035", "description": "On the 2019 Pilot this reads the VSA stored record 1, status view. This signal displays only the first data byte."}
   ]},
 { "hdr": "DA28", "rax": "28", "dbg": true, "cmd": {"22": "4036"}, "freq": 60,
   "signals": [
@@ -1081,25 +1142,47 @@
   "signals": [
     {"id": "PILOT_RAW_28_4039", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4039", "description": "Captured to learn this reply's layout. Its listed contents: FL wheel speed at warning F2; RL wheel speed at warning F2; Milage of Initialization F2; System Malfunction warning milage F2; Outside temperature at warning F2; FR wheel speed at warning F2; RR wheel speed at warning F2 (unconfirmed)."}
   ]},
-{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4070"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4070"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_28_4070", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4070", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 0: primary view (unconfirmed)."}
   ]},
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4070"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_28_4070",      "path": "ECU",      "fmt": {            "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4070", "description": "On the 2019 Pilot this reads the VSA stored record 0, primary view. This signal displays only the first data byte.", "hidden": true},
+    {"id": "PILOT_VSA_REC0_WHEEL_1", "path": "Movement", "fmt": {"bix": 64,  "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 0 wheel channel 1", "description": "Stored wheel-speed-like value in raw counts. Physical wheel order and conversion to road speed remain unknown."},
+    {"id": "PILOT_VSA_REC0_WHEEL_2", "path": "Movement", "fmt": {"bix": 72,  "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 0 wheel channel 2", "description": "Stored wheel-speed-like value in raw counts. Physical wheel order and conversion to road speed remain unknown."},
+    {"id": "PILOT_VSA_REC0_WHEEL_3", "path": "Movement", "fmt": {"bix": 80,  "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 0 wheel channel 3", "description": "Stored wheel-speed-like value in raw counts. Physical wheel order and conversion to road speed remain unknown."},
+    {"id": "PILOT_VSA_REC0_WHEEL_4", "path": "Movement", "fmt": {"bix": 88,  "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 0 wheel channel 4", "description": "Stored wheel-speed-like value in raw counts. Physical wheel order and conversion to road speed remain unknown."},
+    {"id": "PILOT_VSA_REC0_INDEX",   "path": "ECU",      "fmt": {"bix": 144, "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 0 index",           "description": "Stored-record index. Its progression may reflect sequence or age. No time unit has been established."}
+  ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4071"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4071", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4071", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 0: secondary view (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4071", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4071", "description": "On the 2019 Pilot this reads the VSA stored record 0, secondary view. This signal displays only the first data byte."}
   ]},
-{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4072"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4072"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_28_4072", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4072", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 1: primary view (unconfirmed)."}
   ]},
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "4072"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_28_4072",      "path": "ECU",      "fmt": {            "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4072", "description": "On the 2019 Pilot this reads the VSA stored record 1, primary view. This signal displays only the first data byte.", "hidden": true},
+    {"id": "PILOT_VSA_REC1_WHEEL_1", "path": "Movement", "fmt": {"bix": 64,  "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 1 wheel channel 1", "description": "Stored wheel-speed-like value in raw counts. Physical wheel order and conversion to road speed remain unknown."},
+    {"id": "PILOT_VSA_REC1_WHEEL_2", "path": "Movement", "fmt": {"bix": 72,  "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 1 wheel channel 2", "description": "Stored wheel-speed-like value in raw counts. Physical wheel order and conversion to road speed remain unknown."},
+    {"id": "PILOT_VSA_REC1_WHEEL_3", "path": "Movement", "fmt": {"bix": 80,  "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 1 wheel channel 3", "description": "Stored wheel-speed-like value in raw counts. Physical wheel order and conversion to road speed remain unknown."},
+    {"id": "PILOT_VSA_REC1_WHEEL_4", "path": "Movement", "fmt": {"bix": 88,  "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 1 wheel channel 4", "description": "Stored wheel-speed-like value in raw counts. Physical wheel order and conversion to road speed remain unknown."},
+    {"id": "PILOT_VSA_REC1_INDEX",   "path": "ECU",      "fmt": {"bix": 144, "len": 8, "max": 255, "unit": "scalar" }, "name": "VSA record 1 index",           "description": "Stored-record index. Its progression may reflect sequence or age. No time unit has been established."}
+  ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "4073"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_28_4073", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4073", "description": "Captured to learn this reply's layout. Its listed contents: Stored record 1: secondary view (unconfirmed)."}
+    {"id": "PILOT_RAW_28_4073", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 4073", "description": "On the 2019 Pilot this reads the VSA stored record 1, secondary view. This signal displays only the first data byte."}
   ]},
-{ "hdr": "DA28", "rax": "28", "cmd": {"22": "E600"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "E600"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_28_E600", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 28 22 E600", "description": "Captured to learn this reply's layout. Its listed contents: Scaled runtime scalar (unconfirmed)."}
+  ]},
+{ "hdr": "DA28", "rax": "28", "cmd": {"22": "E600"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_VSA_SUPPLY_V", "path": "Electrical", "fmt": { "len": 16, "max": 65.535, "div": 1000, "unit": "volts" }, "name": "VSA supply voltage estimate", "description": "Estimated module supply voltage from the two-byte readout. A simultaneous voltage reference is still needed on this Pilot."}
   ]},
 { "hdr": "DA28", "rax": "28", "cmd": {"22": "E602"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
@@ -1182,64 +1265,131 @@
   ]},
 { "hdr": "DA53", "rax": "53", "cmd": {"22": "8000"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_53_8000", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 53 22 8000", "description": "Captured to learn this reply's layout. Its listed contents: ECU Maker; Number of Front Passenger's Seat Weight Sensor."}
+    {"id": "PILOT_RAW_53_8000", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Restraint module and seat sensor configuration record (first byte)", "description": "Captured to learn this reply's layout. Its listed contents: ECU Maker; Number of Front Passenger's Seat Weight Sensor. The equipment manufacturer and front passenger seat-sensor count are listed record contents. Their individual byte locations remain unknown."}
   ]},
-{ "hdr": "DA53", "rax": "53", "cmd": {"22": "8001"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA53", "rax": "53", "cmd": {"22": "8001"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_53_8001", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 53 22 8001", "description": "Captured to learn this reply's layout. Its listed contents: Front Passenger's Airbag ON/OFF Switch Status; Left Front Seat Belt Buckle; Right Front Seat Belt Buckle; Passenger's Sitting Switch; Driver Seat Position Sensor; Passenger's Side Airbag OFF Indicator."}
+  ]},
+{ "hdr": "DA53", "rax": "53", "cmd": {"22": "8001"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_53_8001",       "path": "ECU",     "fmt": {           "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 53 22 8001",               "description": "Captured to learn this reply's layout. Its listed contents: Front Passenger's Airbag ON/OFF Switch Status; Left Front Seat Belt Buckle; Right Front Seat Belt Buckle; Passenger's Sitting Switch; Driver Seat Position Sensor; Passenger's Side Airbag OFF Indicator."},
+    {"id": "PILOT_SRS_INPUT_STATE_8", "path": "Airbags", "fmt": {"bix": 64, "len": 8, "max": 255, "unit": "hex"    }, "name": "Occupant restraint input state (channel 8)", "description": "Diagnostic state code. The 2019 sample gives 0x27. The equivalent 2020 record switches between 0x16 and 0x27. The input and state labels are unknown."}
   ]},
 { "hdr": "DA53", "rax": "53", "dbg": true, "cmd": {"22": "8003"}, "freq": 60,
   "signals": [
     {"id": "PILOT_RAW_53_8003", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 53 22 8003", "description": "Captured to learn this reply's layout. Its listed contents: Failure Control Unit Check."}
   ]},
-{ "hdr": "DA53", "rax": "53", "cmd": {"22": "8005"}, "freq": 30, "dbgfilter": { "to": 2018, "from": 2021 },
+{ "hdr": "DA53", "rax": "53", "cmd": {"22": "8005"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "from": 2021 },
   "signals": [
     {"id": "PILOT_RAW_53_8005", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 53 22 8005", "description": "Captured to learn this reply's layout. Its listed contents: Front Passenger's Weight."}
   ]},
+{ "hdr": "DA53", "rax": "53", "cmd": {"22": "8005"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_53_8005",        "path": "ECU",     "fmt": {            "len": 8,  "max": 255,                                "unit": "scalar" }, "name": "Raw first byte of 53 22 8005",                    "description": "Captured to learn this reply's layout. Its listed contents: Front Passenger's Weight."},
+    {"id": "PILOT_SEAT_LOAD_SUM",      "path": "Airbags", "fmt": {"bix": 136, "len": 16, "max": 32767, "min": -32768, "sign": true, "unit": "scalar" }, "name": "Front passenger seat load index",                 "description": "Aggregate signed count. The sum of the four component channels differs by at most nine counts across seven 2019 and 2020 samples. Sensor calibration and actual weight are unknown."},
+    {"id": "PILOT_SEAT_LOAD_COMP_1",   "path": "Airbags", "fmt": {"bix": 192, "len": 16, "max": 32767, "min": -32768, "sign": true, "unit": "scalar" }, "name": "Front passenger seat load component 1",           "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_COMP_2",   "path": "Airbags", "fmt": {"bix": 208, "len": 16, "max": 32767, "min": -32768, "sign": true, "unit": "scalar" }, "name": "Front passenger seat load component 2",           "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_COMP_3",   "path": "Airbags", "fmt": {"bix": 224, "len": 16, "max": 32767, "min": -32768, "sign": true, "unit": "scalar" }, "name": "Front passenger seat load component 3",           "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_COMP_4",   "path": "Airbags", "fmt": {"bix": 240, "len": 16, "max": 32767, "min": -32768, "sign": true, "unit": "scalar" }, "name": "Front passenger seat load component 4",           "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_ALT_1",    "path": "Airbags", "fmt": {"bix": 256, "len": 16, "max": 32767, "min": -32768, "sign": true, "unit": "scalar" }, "name": "Front passenger seat load alternate component 1", "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_ALT_2",    "path": "Airbags", "fmt": {"bix": 272, "len": 16, "max": 32767, "min": -32768, "sign": true, "unit": "scalar" }, "name": "Front passenger seat load alternate component 2", "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_ALT_3",    "path": "Airbags", "fmt": {"bix": 288, "len": 16, "max": 32767, "min": -32768, "sign": true, "unit": "scalar" }, "name": "Front passenger seat load alternate component 3", "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_ALT_4",    "path": "Airbags", "fmt": {"bix": 304, "len": 16, "max": 32767, "min": -32768, "sign": true, "unit": "scalar" }, "name": "Front passenger seat load alternate component 4", "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_BIASED_1", "path": "Airbags", "fmt": {"bix": 320, "len": 16, "max": 65535,                              "unit": "scalar" }, "name": "Front passenger seat load biased component 1",    "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_BIASED_2", "path": "Airbags", "fmt": {"bix": 336, "len": 16, "max": 65535,                              "unit": "scalar" }, "name": "Front passenger seat load biased component 2",    "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_BIASED_3", "path": "Airbags", "fmt": {"bix": 352, "len": 16, "max": 65535,                              "unit": "scalar" }, "name": "Front passenger seat load biased component 3",    "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."},
+    {"id": "PILOT_SEAT_LOAD_BIASED_4", "path": "Airbags", "fmt": {"bix": 368, "len": 16, "max": 65535,                              "unit": "scalar" }, "name": "Front passenger seat load biased component 4",    "description": "Diagnostic count in the seat weight sensor record. Channels use their order in the payload. Their physical positions and weight calibration are unknown."}
+  ]},
 { "hdr": "DA53", "rax": "53", "cmd": {"22": "8010"}, "freq": 60, "dbgfilter": { "to": 2018, "from": 2021 },
   "signals": [
-    {"id": "PILOT_RAW_53_8010", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 53 22 8010", "description": "Captured to learn this reply's layout. Its listed contents: Left Front Airbag, Left Front/Rear Seat Belt Tensioner and/or Left Knee Airbag Deployed; Left Knee Airbag Deployed; Right Front Airbag, Right Front/Rear Seat Belt Tensioner and/or Right Knee Airbag Deployed; Right Knee Airbag Deployed; Both or Only Side Curtain Airbag and Seat Belt Tensioner Deployed; ...."}
+    {"id": "PILOT_RAW_53_8010", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Restraint deployment diagnostic record (first byte)", "description": "Captured to learn this reply's layout. Its listed contents: Left Front Airbag, Left Front/Rear Seat Belt Tensioner and/or Left Knee Airbag Deployed; Left Knee Airbag Deployed; Right Front Airbag, Right Front/Rear Seat Belt Tensioner and/or Right Knee Airbag Deployed; Right Knee Airbag Deployed; Both or Only Side Curtain Airbag and Seat Belt Tensioner Deployed; .... Individual device deployment flags are unplaced. The first byte alone cannot identify a deployment."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7010"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "18DAF160", "fcm1": true, "cmd": {"22": "7028"}, "freq": 120, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_DONOR_18DA60F1_18DAF160_227028_FC", "path": "ECU",     "fmt": {            "len": 8,  "max": 255,                                              "unit": "hex"        }, "name": "Honda donor probe 18DA60F1 227028 (forced flow control)", "hidden": true},
+    {"id": "PILOT_AAT_UNIT_FLAG_FC",                  "path": "Climate", "fmt": {"bix": 71,  "len": 1,  "max": 1,                                                "unit": "scalar"     }, "name": "Outside temperature display unit flag",                   "description": "A value of 1 accompanies Fahrenheit display values on the observed 2019 vehicle. The Celsius 2020 profile clears this bit."},
+    {"id": "PILOT_AAT_ALT_FC",                        "path": "Climate", "fmt": {"bix": 116, "len": 12, "max": 2047, "min": -2048, "sign": true,                 "unit": "fahrenheit" }, "name": "Alternate outside temperature reading",                   "description": "Second temperature-related field. On this Fahrenheit profile its value matched or exceeded the established outside temperature reading. Sensor location and filtering are unknown."},
+    {"id": "PILOT_AAT_FC",                            "path": "Climate", "fmt": {"bix": 132, "len": 12, "max": 2047, "min": -40,   "sign": true, "nullmax": 141, "unit": "fahrenheit" }, "name": "Outside air temperature",                                 "description": "Outside temperature on the forced flow-control route, using the observed 2019 Fahrenheit display layout."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7010"}, "freq": 60, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_7010", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 7010", "description": "Captured to learn this reply's layout. Its listed contents: CVTF exchange indication implemented; Distance display unit; SmartMaintenance EU information output enable; Transmission type; Initial distance display unit; SmartMaintenance US information output enable."}
   ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7010"}, "freq": 60, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_7010",    "path": "ECU",                    "fmt": {           "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 7010",                   "description": "Captured to learn this reply's layout. Its listed contents: CVTF exchange indication implemented; Distance display unit; SmartMaintenance EU information output enable; Transmission type; Initial distance display unit; SmartMaintenance US information output enable."},
+    {"id": "PILOT_METER_CONFIG_7", "path": "ECU.Instrument cluster", "fmt": {"bix": 56, "len": 8, "max": 255, "unit": "hex"    }, "name": "Instrument cluster configuration code (byte 7)", "description": "Profile code observed as 0x00 in 2019 and 2023 and 0xA0 in 2020. Individual preferences and transmission type remain unidentified."}
+  ]},
 { "hdr": "DA60", "rax": "60", "cmd": {"22": "7012"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_60_7012", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 7012", "description": "Captured to learn this reply's layout. Its listed contents: Parking Sensor equipment information."}
+    {"id": "PILOT_RAW_60_7012", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Parking sensor equipment record (first byte)", "description": "Captured to learn this reply's layout. Its listed contents: Parking Sensor equipment information. On the 2019 fixture bytes 6 through 30 are all zero. A nonzero value in that span marks populated equipment data in the 2023 comparison. Physical installation is unknown."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7020"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7020"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_7020", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 7020", "description": "Captured to learn this reply's layout. Its listed contents: ABS Indicator; ACC(Amber) Indicator; ACC(Green) Indicator; Active Damper system trouble warn on MID; Adaptive Front-lighting system Indicator; TPMS/DWS Warning Indicator; Passenger's Airbag OFF indicator; AUTO STOP trouble Indicator; AUTO STOP operation Indicator; IMA auto-stop indicator; AT Temp trouble warn on MID; BATT Indicator; BRAKE Press Indicator; Brake(Amber) Indicator; ...."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7021"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7020"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_7020",         "path": "ECU",                    "fmt": {            "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 7020",             "description": "Captured to learn this reply's layout. Its listed contents: ABS Indicator; ACC(Amber) Indicator; ACC(Green) Indicator; Active Damper system trouble warn on MID; Adaptive Front-lighting system Indicator; TPMS/DWS Warning Indicator; Passenger's Airbag OFF indicator; AUTO STOP trouble Indicator; AUTO STOP operation Indicator; IMA auto-stop indicator; AT Temp trouble warn on MID; BATT Indicator; BRAKE Press Indicator; Brake(Amber) Indicator; ...."},
+    {"id": "PILOT_METER_INDICATOR_9_4", "path": "ECU.Instrument cluster", "fmt": {"bix": 75,  "len": 1, "max": 1,   "unit": "scalar" }, "name": "Cluster indicator state (byte 9, bit 4)",  "description": "Status bit in the primary indicator record. It changes in 2019 and 2020 samples. The lamp assignment is unknown."},
+    {"id": "PILOT_METER_INDICATORS_19", "path": "ECU.Instrument cluster", "fmt": {"bix": 152, "len": 8, "max": 255, "unit": "hex"    }, "name": "Cluster indicator status flags (byte 19)", "description": "2019 replies contain 0x00 and 0x84. Individual lamp assignments are unknown."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7021"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_7021", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 7021", "description": "Captured to learn this reply's layout. Its listed contents: BRAKE HOLD active indicator; BRAKE HOLD standby indicator; Charging cable connect indicator; Drive READY status indicator; Driving battery failure indicator; E-Call System Failure Indicator; EV Driving Status Indicator; EV Mode Indicator; H2 Leak Warning Indicator; HV Charge Mode Indicator; HV Keep/Charge Mode Common Indicator; LPG Mode Indicator; Motor/Control unit hot indicator; ...."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7022"}, "freq": 30, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7021"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_7021",          "path": "ECU",                    "fmt": {           "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 7021",                "description": "Captured to learn this reply's layout. Its listed contents: BRAKE HOLD active indicator; BRAKE HOLD standby indicator; Charging cable connect indicator; Drive READY status indicator; Driving battery failure indicator; E-Call System Failure Indicator; EV Driving Status Indicator; EV Mode Indicator; H2 Leak Warning Indicator; HV Charge Mode Indicator; HV Keep/Charge Mode Common Indicator; LPG Mode Indicator; Motor/Control unit hot indicator; ...."},
+    {"id": "PILOT_METER_INDICATORS_2_6", "path": "ECU.Instrument cluster", "fmt": {"bix": 48, "len": 8, "max": 255, "unit": "hex"    }, "name": "Secondary cluster indicator status (byte 6)", "description": "2019 and 2020 records have zero here. The 2023 cluster reports 0xC0. The named indicator assignments are unknown."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7022"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
   "signals": [
     {"id": "PILOT_ODO_V3", "path": "Trips", "fmt": {"bix": 48, "len": 24, "max": 16777215, "unit": "miles" }, "name": "Odometer, variation 3"}
   ]},
-{ "hdr": "DA60", "rax": "60", "fcm1": true, "dbg": true, "cmd": {"22": "7028"}, "freq": 120, "filter": { "years": [2019] },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7022"}, "freq": 30, "filter": { "years": [2019] },
   "signals": [
-    {"id": "PILOT_DONOR_18DA60F1_18DAF160_227028_FC", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "hex" }, "name": "Honda donor probe 18DA60F1 227028 (forced flow control)"}
+    {"id": "PILOT_ODO_V3",          "path": "Trips",                  "fmt": {"bix": 48, "len": 24, "max": 16777215, "unit": "miles"             }, "name": "Odometer, variation 3"},
+    {"id": "PILOT_METER_SPEED_KPH", "path": "ECU.Instrument cluster", "fmt": {"bix": 80, "len": 8,  "max": 255,      "unit": "kilometersPerHour" }, "name": "Instrument cluster vehicle speed (km/h)", "description": "The two speed fields follow the km/h to mph conversion. Captured 2019 cluster speeds are within 1 to 3 km/h of contemporaneous standard vehicle speed."},
+    {"id": "PILOT_METER_SPEED_MPH", "path": "ECU.Instrument cluster", "fmt": {"bix": 88, "len": 8,  "max": 255,      "unit": "milesPerHour"      }, "name": "Instrument cluster vehicle speed (mph)",  "description": "The two speed fields follow the km/h to mph conversion. Captured 2019 cluster speeds are within 1 to 3 km/h of contemporaneous standard vehicle speed."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7028"}, "freq": 5, "filter": { "to": 2019, "from": 2021 }, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7028"}, "freq": 5, "filter": { "to": 2018, "from": 2021 }, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
   "signals": [
     {"id": "PILOT_AAT", "path": "Climate", "fmt": {"bix": 132, "len": 12, "max": 2047, "min": -40, "sign": true, "nullmax": 141, "unit": "fahrenheit" }, "name": "Outside air temperature"}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7028"}, "freq": 5, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_AAT_UNIT_FLAG", "path": "Climate", "fmt": {"bix": 71,  "len": 1,  "max": 1,                                                "unit": "scalar"     }, "name": "Outside temperature display unit flag", "description": "A value of 1 accompanies Fahrenheit display values on the observed 2019 vehicle. The Celsius 2020 profile clears this bit."},
+    {"id": "PILOT_AAT_ALT",       "path": "Climate", "fmt": {"bix": 116, "len": 12, "max": 2047, "min": -2048, "sign": true,                 "unit": "fahrenheit" }, "name": "Alternate outside temperature reading", "description": "Second temperature-related field. On this Fahrenheit profile its value matched or exceeded the established outside temperature reading. Sensor location and filtering are unknown."},
+    {"id": "PILOT_AAT",           "path": "Climate", "fmt": {"bix": 132, "len": 12, "max": 2047, "min": -40,   "sign": true, "nullmax": 141, "unit": "fahrenheit" }, "name": "Outside air temperature"}
   ]},
 { "hdr": "DA60", "rax": "60", "fcm1": true, "cmd": {"22": "7028"}, "freq": 5, "filter": { "years": [2020] },
   "signals": [
     {"id": "PILOT_AAT_C", "path": "Climate", "fmt": {"bix": 132, "len": 12, "max": 2047, "min": -40, "sign": true, "nullmax": 61, "unit": "celsius" }, "name": "Outside air temperature"}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7029"}, "freq": 1, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7029"}, "freq": 1, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2016, "years": [2018, 2021, 2022], "from": 2026 },
   "signals": [
     {"id": "PILOT_FLV", "path": "Fuel", "fmt": {"bix": 96, "len": 16, "max": 655, "div": 100, "unit": "liters" }, "name": "Fuel level", "suggestedMetric": "fuelTankLevel"}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "702A"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7029"}, "freq": 1, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_FUEL_GAUGE_MODE", "path": "Fuel", "fmt": {"bix": 48,  "len": 8,  "max": 255,                              "unit": "scalar" }, "name": "Fuel gauge diagnostic mode",           "description": "Mode code 2 or 4 in native samples. The relation between the alternate and established level readings varies by mode. Exact state names are unknown."},
+    {"id": "PILOT_FUEL_LEVEL_10",   "path": "Fuel", "fmt": {"bix": 80,  "len": 16, "max": 655.35, "div": 100,               "unit": "liters" }, "name": "Alternate fuel level estimate",        "description": "Shares the established volume scale. Channel stage and filtering are unknown."},
+    {"id": "PILOT_FLV",             "path": "Fuel", "fmt": {"bix": 96,  "len": 16, "max": 655,    "div": 100,               "unit": "liters" }, "name": "Fuel level",                           "suggestedMetric": "fuelTankLevel"},
+    {"id": "PILOT_FUEL_LEVEL_14",   "path": "Fuel", "fmt": {"bix": 112, "len": 16, "max": 655.35, "div": 100, "nullmin": 0, "unit": "liters" }, "name": "Intermittent fuel level (channel 14)", "description": "Shares the established volume scale. Channel stage and filtering are unknown. Zero is suppressed because an inactive channel and an empty tank cannot be distinguished."},
+    {"id": "PILOT_FUEL_LEVEL_16",   "path": "Fuel", "fmt": {"bix": 128, "len": 16, "max": 655.35, "div": 100, "nullmin": 0, "unit": "liters" }, "name": "Intermittent fuel level (channel 16)", "description": "Shares the established volume scale. Channel stage and filtering are unknown. Zero is suppressed because an inactive channel and an empty tank cannot be distinguished."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "702A"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_702A", "path": "ECU",  "fmt": {           "len": 8,  "max": 255,  "unit": "scalar"     }, "name": "Raw first byte of 60 22 702A", "description": "Captured to learn this reply's layout. Its listed contents: Real fuel consumption to this fuel supply from the last fuel supply; Residual quantity of the fuel validated in the distance calculation which can be flown; RANGE upper indicated value; Fuel economy figures used for the distance calculation which can be flown; The actual fuel economy."},
     {"id": "PILOT_RANGE",       "path": "Fuel", "fmt": {"bix": 96, "len": 16, "max": 2000, "unit": "kilometers" }, "name": "Estimated range",              "description": "Placed by position and range, not confirmed against a standard PID. Tracks the fuel level read at DA60 22 7029 in proportion in timed 2019 replies (472, 470 and 469 km beside 50.6 to 50.3 L; 463 and 460 km beside 49.6 and 49.3 L), and reads 610-625 km on the 2023. Kilometers by magnitude."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "702A"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_702A",         "path": "ECU",  "fmt": {            "len": 8,  "max": 255,   "unit": "scalar"     }, "name": "Raw first byte of 60 22 702A",  "description": "Captured to learn this reply's layout. Its listed contents: Real fuel consumption to this fuel supply from the last fuel supply; Residual quantity of the fuel validated in the distance calculation which can be flown; RANGE upper indicated value; Fuel economy figures used for the distance calculation which can be flown; The actual fuel economy."},
+    {"id": "PILOT_RANGE",               "path": "Fuel", "fmt": {"bix": 96,  "len": 16, "max": 2000,  "unit": "kilometers" }, "name": "Estimated range",               "description": "Placed by position and range, not confirmed against a standard PID. Tracks the fuel level read at DA60 22 7029 in proportion in timed 2019 replies (472, 470 and 469 km beside 50.6 to 50.3 L; 463 and 460 km beside 49.6 and 49.3 L), and reads 610-625 km on the 2023. Kilometers by magnitude."},
+    {"id": "PILOT_RANGE_SECONDARY_IDX", "path": "Fuel", "fmt": {"bix": 112, "len": 16, "max": 65535, "unit": "scalar"     }, "name": "Secondary driving range index", "description": "Closely follows the established range word in 2019, 2020 and 2023 fixture groups. The ratio differs by year. Reported in counts."}
   ]},
 { "hdr": "DA60", "rax": "60", "cmd": {"22": "702B"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
@@ -1264,9 +1414,26 @@
   "signals": [
     {"id": "PILOT_RAW_60_7061", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 7061", "description": "Captured to learn this reply's layout. Its listed contents: Real remaining distance 0; Real remaining distance 1; Real remaining distance 2; Real remaining distance 3; Real remaining distance 4; Real remaining distance 5; Real remaining distance 6; Real remaining distance 7; Real remaining distance 8; Real remaining distance 9; Real remaining distance A; Real remaining distance B."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7068"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7068"}, "freq": 30, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_7068", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 7068", "description": "Captured to learn this reply's layout. Its listed contents: item 1 function enable; Real remaining days 1; Real remaining distance 1; item 2 function enable; Real remaining days 2; Real remaining distance 2; item 3 function enable; Sub maintenance item 3 judge method; Real remaining days 3; Real remaining distance 3; item 4 function enable; Real remaining days 4; Real remaining distance 4; item 5 function enable; Real remaining days 5; ...."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "7068"}, "freq": 30, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_7068",           "path": "ECU",                 "fmt": {            "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Raw first byte of 60 22 7068",         "description": "Captured to learn this reply's layout. Its listed contents: item 1 function enable; Real remaining days 1; Real remaining distance 1; item 2 function enable; Real remaining days 2; Real remaining distance 2; item 3 function enable; Sub maintenance item 3 judge method; Real remaining days 3; Real remaining distance 3; item 4 function enable; Real remaining days 4; Real remaining distance 4; item 5 function enable; Real remaining days 5; ...."},
+    {"id": "PILOT_MAINT_DISTANCE_IDX_12", "path": "Details.Maintenance", "fmt": {"bix": 96,  "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance distance index (byte 12)", "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_DISTANCE_IDX_14", "path": "Details.Maintenance", "fmt": {"bix": 112, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance distance index (byte 14)", "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_DISTANCE_IDX_18", "path": "Details.Maintenance", "fmt": {"bix": 144, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance distance index (byte 18)", "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_DISTANCE_IDX_22", "path": "Details.Maintenance", "fmt": {"bix": 176, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance distance index (byte 22)", "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_DISTANCE_IDX_28", "path": "Details.Maintenance", "fmt": {"bix": 224, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance distance index (byte 28)", "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_TIME_IDX_30",     "path": "Details.Maintenance", "fmt": {"bix": 240, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance time index (byte 30)",     "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_TIME_IDX_32",     "path": "Details.Maintenance", "fmt": {"bix": 256, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance time index (byte 32)",     "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_TIME_IDX_34",     "path": "Details.Maintenance", "fmt": {"bix": 272, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance time index (byte 34)",     "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_TIME_IDX_36",     "path": "Details.Maintenance", "fmt": {"bix": 288, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance time index (byte 36)",     "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_TIME_IDX_38",     "path": "Details.Maintenance", "fmt": {"bix": 304, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance time index (byte 38)",     "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_TIME_IDX_40",     "path": "Details.Maintenance", "fmt": {"bix": 320, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance time index (byte 40)",     "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_TIME_IDX_42",     "path": "Details.Maintenance", "fmt": {"bix": 336, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance time index (byte 42)",     "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."},
+    {"id": "PILOT_MAINT_TIME_IDX_46",     "path": "Details.Maintenance", "fmt": {"bix": 368, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance time index (byte 46)",     "description": "Unsigned diagnostic word. Item, physical unit and high-value signedness are unknown. Raw limit-like codes 0x7FFF, 0x8000 and 0x270F remain visible for comparison."}
   ]},
 { "hdr": "DA60", "rax": "60", "dbg": true, "cmd": {"22": "7090"}, "freq": 60,
   "signals": [
@@ -1284,29 +1451,143 @@
   "signals": [
     {"id": "PILOT_RAW_60_70A4", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 70A4", "description": "Captured to learn this reply's layout. Its listed contents: MAINTE REQ'D Distance when reset; Oil maintenance for kei turbo car distance when reset."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70A8"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70A8"}, "freq": 60, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_70A8", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 70A8", "description": "Captured to learn this reply's layout. Its listed contents: ATF exchange times; Oil exchange times; Main maintenance status; Sub maintenance 1 distance when reset; Sub maintenance 2 distance when reset; Sub maintenance 3 distance when reset; Sub maintenance item 3 reset status flag; Sub maintenance 4 distance when reset; Sub maintenance 5 distance when reset; Sub maintenance 6 distance when reset; Sub maintenance 7 distance when reset; ...."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70A9"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70A8"}, "freq": 60, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_70A8",            "path": "ECU",                 "fmt": {            "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Raw first byte of 60 22 70A8",              "description": "Captured to learn this reply's layout. Its listed contents: ATF exchange times; Oil exchange times; Main maintenance status; Sub maintenance 1 distance when reset; Sub maintenance 2 distance when reset; Sub maintenance 3 distance when reset; Sub maintenance item 3 reset status flag; Sub maintenance 4 distance when reset; Sub maintenance 5 distance when reset; Sub maintenance 6 distance when reset; Sub maintenance 7 distance when reset; ...."},
+    {"id": "PILOT_MAINT_RESET_DISTANCE_1", "path": "Details.Maintenance", "fmt": {"bix": 48,  "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset distance index (slot 1)", "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_DISTANCE_2", "path": "Details.Maintenance", "fmt": {"bix": 64,  "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset distance index (slot 2)", "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_DISTANCE_3", "path": "Details.Maintenance", "fmt": {"bix": 80,  "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset distance index (slot 3)", "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_DISTANCE_4", "path": "Details.Maintenance", "fmt": {"bix": 96,  "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset distance index (slot 4)", "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_DISTANCE_5", "path": "Details.Maintenance", "fmt": {"bix": 112, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset distance index (slot 5)", "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_DISTANCE_6", "path": "Details.Maintenance", "fmt": {"bix": 128, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset distance index (slot 6)", "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_DISTANCE_7", "path": "Details.Maintenance", "fmt": {"bix": 144, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset distance index (slot 7)", "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_DISTANCE_9", "path": "Details.Maintenance", "fmt": {"bix": 176, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset distance index (slot 9)", "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_1",     "path": "Details.Maintenance", "fmt": {"bix": 280, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time index (slot 1)",     "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_2",     "path": "Details.Maintenance", "fmt": {"bix": 296, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time index (slot 2)",     "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_3",     "path": "Details.Maintenance", "fmt": {"bix": 312, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time index (slot 3)",     "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_4",     "path": "Details.Maintenance", "fmt": {"bix": 328, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time index (slot 4)",     "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_5",     "path": "Details.Maintenance", "fmt": {"bix": 344, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time index (slot 5)",     "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_6",     "path": "Details.Maintenance", "fmt": {"bix": 360, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time index (slot 6)",     "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_7",     "path": "Details.Maintenance", "fmt": {"bix": 376, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time index (slot 7)",     "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_8",     "path": "Details.Maintenance", "fmt": {"bix": 392, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time index (slot 8)",     "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_9",     "path": "Details.Maintenance", "fmt": {"bix": 408, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time index (slot 9)",     "description": "Parallel reset-history words. Slot numbers follow their order in this record. The exact service item, units and meaning of zero are unknown."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70A9"}, "freq": 60, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_70A9", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 70A9", "description": "Captured to learn this reply's layout. Its listed contents: Item A time when reset; past time; Remaining days readout status; reference timing(day); reference timing(month); reference timing(year); Item 1 exchange times; Item 2 exchange times; Item 3 exchange times; Item 4 exchange times; Item 5 exchange times; Item 6 exchange times; Item 7 exchange times; Item 8 exchange times; Item 9 exchange times."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70C0"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70A9"}, "freq": 60, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_70A9",          "path": "ECU",                 "fmt": {            "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Raw first byte of 60 22 70A9",            "description": "Captured to learn this reply's layout. Its listed contents: Item A time when reset; past time; Remaining days readout status; reference timing(day); reference timing(month); reference timing(year); Item 1 exchange times; Item 2 exchange times; Item 3 exchange times; Item 4 exchange times; Item 5 exchange times; Item 6 exchange times; Item 7 exchange times; Item 8 exchange times; Item 9 exchange times."},
+    {"id": "PILOT_MAINT_REF_YEAR",       "path": "Details.Maintenance", "fmt": {"bix": 48,  "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Maintenance reference date (year code)",  "description": "Raw reference date component. The 2019 tuple 0x7F/0x0F/0x1F is an invalid calendar date. The epoch is unknown."},
+    {"id": "PILOT_MAINT_REF_MONTH",      "path": "Details.Maintenance", "fmt": {"bix": 56,  "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Maintenance reference date (month code)", "description": "Raw reference date component. The 2019 tuple 0x7F/0x0F/0x1F is an invalid calendar date. The epoch is unknown."},
+    {"id": "PILOT_MAINT_REF_DAY",        "path": "Details.Maintenance", "fmt": {"bix": 64,  "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Maintenance reference date (day code)",   "description": "Raw reference date component. The 2019 tuple 0x7F/0x0F/0x1F is an invalid calendar date. The epoch is unknown."},
+    {"id": "PILOT_MAINT_TIME_IDX",       "path": "Details.Maintenance", "fmt": {"bix": 72,  "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance elapsed time index",          "description": "Advancing counter in the maintenance history. Physical timebase unknown."},
+    {"id": "PILOT_MAINT_RESET_TIME_REF", "path": "Details.Maintenance", "fmt": {"bix": 104, "len": 16, "max": 65535, "unit": "scalar" }, "name": "Maintenance reset time reference",        "description": "This code matches the first time-related reset slot in DID 70A8 in the 2019, 2020 and 2023 fixtures. Physical timebase unknown."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70C0"}, "freq": 60, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_70C0", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 70C0", "description": "Captured to learn this reply's layout. Its listed contents: LIM button; CMBS OFF switch; cancel button; cruise control main button; res/accel button; decel/set button; DISTANCE switch; TPMS Initialization Switch; ECON switch; FCW OFF switch; Front Defroster switch; Auto Idle Stop System OFF Switch; INFORMATION switch; LKAS switch; NEXT switch; NORMAL switch; PREVIOUS switch; Seat Belt Switch; SEL/RESET switch on instrument panel; ...."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70C1"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70C0"}, "freq": 60, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_70C0",          "path": "ECU",                    "fmt": {            "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Raw first byte of 60 22 70C0",             "description": "Captured to learn this reply's layout. Its listed contents: LIM button; CMBS OFF switch; cancel button; cruise control main button; res/accel button; decel/set button; DISTANCE switch; TPMS Initialization Switch; ECON switch; FCW OFF switch; Front Defroster switch; Auto Idle Stop System OFF Switch; INFORMATION switch; LKAS switch; NEXT switch; NORMAL switch; PREVIOUS switch; Seat Belt Switch; SEL/RESET switch on instrument panel; ...."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_1",  "path": "ECU.Instrument cluster", "fmt": {"bix": 48,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 1",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_2",  "path": "ECU.Instrument cluster", "fmt": {"bix": 64,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 2",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_3",  "path": "ECU.Instrument cluster", "fmt": {"bix": 80,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 3",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_4",  "path": "ECU.Instrument cluster", "fmt": {"bix": 96,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 4",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_5",  "path": "ECU.Instrument cluster", "fmt": {"bix": 112, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 5",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_6",  "path": "ECU.Instrument cluster", "fmt": {"bix": 128, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 6",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_7",  "path": "ECU.Instrument cluster", "fmt": {"bix": 144, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 7",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_8",  "path": "ECU.Instrument cluster", "fmt": {"bix": 160, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 8",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_9",  "path": "ECU.Instrument cluster", "fmt": {"bix": 176, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 9",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_10", "path": "ECU.Instrument cluster", "fmt": {"bix": 192, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 10", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_11", "path": "ECU.Instrument cluster", "fmt": {"bix": 208, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 11", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_12", "path": "ECU.Instrument cluster", "fmt": {"bix": 224, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 12", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_13", "path": "ECU.Instrument cluster", "fmt": {"bix": 240, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 13", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_14", "path": "ECU.Instrument cluster", "fmt": {"bix": 256, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 14", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_15", "path": "ECU.Instrument cluster", "fmt": {"bix": 272, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 15", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_16", "path": "ECU.Instrument cluster", "fmt": {"bix": 288, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 16", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_17", "path": "ECU.Instrument cluster", "fmt": {"bix": 304, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 17", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_18", "path": "ECU.Instrument cluster", "fmt": {"bix": 320, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 18", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_19", "path": "ECU.Instrument cluster", "fmt": {"bix": 336, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 19", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_20", "path": "ECU.Instrument cluster", "fmt": {"bix": 352, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 20", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_21", "path": "ECU.Instrument cluster", "fmt": {"bix": 368, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 21", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_22", "path": "ECU.Instrument cluster", "fmt": {"bix": 384, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 22", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_23", "path": "ECU.Instrument cluster", "fmt": {"bix": 400, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 23", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_DAS_SW_SLOT_24", "path": "ECU.Instrument cluster", "fmt": {"bix": 416, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Driver assist and vehicle switch slot 24", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70C1"}, "freq": 60, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_70C1", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 70C1", "description": "Captured to learn this reply's layout. Its listed contents: ADS  Switch; BRAKE HOLD switch; CTBA OFF Switch; EV Mode switch; FHEV Mode switch; HFL HANG-UP/BACK button; HILL CONTROL switch; IDS Switch Rotation to Left; IDS Switch Rotation to Right; ILLUMI VOL+ switch; ILLUMI VOL- switch; ILLUMI Cancel Switch; LDW OFF switch; Mode DOWN Switch; Mode Switch; Mode UP Switch; Parking Brake switch; HFL PICK-UP button; RTC OFF switch; SNOW Switch; ...."}
   ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70C1"}, "freq": 60, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_70C1",          "path": "ECU",                    "fmt": {            "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Raw first byte of 60 22 70C1",    "description": "Captured to learn this reply's layout. Its listed contents: ADS  Switch; BRAKE HOLD switch; CTBA OFF Switch; EV Mode switch; FHEV Mode switch; HFL HANG-UP/BACK button; HILL CONTROL switch; IDS Switch Rotation to Left; IDS Switch Rotation to Right; ILLUMI VOL+ switch; ILLUMI VOL- switch; ILLUMI Cancel Switch; LDW OFF switch; Mode DOWN Switch; Mode Switch; Mode UP Switch; Parking Brake switch; HFL PICK-UP button; RTC OFF switch; SNOW Switch; ...."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_1",  "path": "ECU.Instrument cluster", "fmt": {"bix": 48,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 1",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_2",  "path": "ECU.Instrument cluster", "fmt": {"bix": 64,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 2",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_3",  "path": "ECU.Instrument cluster", "fmt": {"bix": 80,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 3",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_4",  "path": "ECU.Instrument cluster", "fmt": {"bix": 96,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 4",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_5",  "path": "ECU.Instrument cluster", "fmt": {"bix": 112, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 5",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_6",  "path": "ECU.Instrument cluster", "fmt": {"bix": 128, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 6",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_7",  "path": "ECU.Instrument cluster", "fmt": {"bix": 144, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 7",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_8",  "path": "ECU.Instrument cluster", "fmt": {"bix": 160, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 8",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_9",  "path": "ECU.Instrument cluster", "fmt": {"bix": 176, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 9",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_10", "path": "ECU.Instrument cluster", "fmt": {"bix": 192, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 10", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_11", "path": "ECU.Instrument cluster", "fmt": {"bix": 208, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 11", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_12", "path": "ECU.Instrument cluster", "fmt": {"bix": 224, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 12", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_13", "path": "ECU.Instrument cluster", "fmt": {"bix": 240, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 13", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_14", "path": "ECU.Instrument cluster", "fmt": {"bix": 256, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 14", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_15", "path": "ECU.Instrument cluster", "fmt": {"bix": 272, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 15", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_16", "path": "ECU.Instrument cluster", "fmt": {"bix": 288, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 16", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_17", "path": "ECU.Instrument cluster", "fmt": {"bix": 304, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 17", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_18", "path": "ECU.Instrument cluster", "fmt": {"bix": 320, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 18", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_19", "path": "ECU.Instrument cluster", "fmt": {"bix": 336, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 19", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_20", "path": "ECU.Instrument cluster", "fmt": {"bix": 352, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 20", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_21", "path": "ECU.Instrument cluster", "fmt": {"bix": 368, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 21", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_22", "path": "ECU.Instrument cluster", "fmt": {"bix": 384, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 22", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_23", "path": "ECU.Instrument cluster", "fmt": {"bix": 400, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 23", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_VEH_SW_SLOT_24", "path": "ECU.Instrument cluster", "fmt": {"bix": 416, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Vehicle function switch slot 24", "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."}
+  ]},
 { "hdr": "DA60", "rax": "60", "cmd": {"22": "70C2"}, "freq": 30, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
-    {"id": "PILOT_RAW_60_70C2", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 70C2", "description": "Captured to learn this reply's layout. Its listed contents: Steering Commander Application Switch; Left side Audio Remote Switch (VOL. DOWN); Left side Audio Remote Switch Left CH(-); Right side Audio Remote Switch Right CH(+); Left side Audio Remote Switch Right CH(+); Left side Audio Remote Switch (VOL. UP); Steering Commander Mute Switch; Right side Audio Remote Switch (VOL. DOWN); Right side Audio Remote Switch Left CH(-); ...."}
+    {"id": "PILOT_RAW_60_70C2", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Steering wheel audio switch record (first byte)", "description": "Captured to learn this reply's layout. Its listed contents: Steering Commander Application Switch; Left side Audio Remote Switch (VOL. DOWN); Left side Audio Remote Switch Left CH(-); Right side Audio Remote Switch Right CH(+); Left side Audio Remote Switch Right CH(+); Left side Audio Remote Switch (VOL. UP); Steering Commander Mute Switch; Right side Audio Remote Switch (VOL. DOWN); Right side Audio Remote Switch Left CH(-); .... Bytes 6 through 53 are zero throughout the available 2019, 2020 and 2023 replies. Individual button positions and states are unknown."}
   ]},
-{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70C3"}, "freq": 60, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70C3"}, "freq": 60, "filter": { "to": 2018, "from": 2020 }, "dbgfilter": { "to": 2018, "years": [2021, 2022], "from": 2024 },
   "signals": [
     {"id": "PILOT_RAW_60_70C3", "path": "ECU", "fmt": { "len": 8, "max": 255, "unit": "scalar" }, "name": "Raw first byte of 60 22 70C3", "description": "Captured to learn this reply's layout. Its listed contents: Steering Pad 4 Way Left Switch; Steering Pad 4 Way Lower Switch; Steering Pad 4 Way Right Switch; Steering Pad 4 Way Switch (Touch); Steering Pad 4 Way Upper Switch; Steering Pad Disp Switch; Steering Pad 4 Way Enter Switch; Steering Pad HUD Switch (Lower); Steering Pad HUD Switch (Upper); Steering Pad Turn to Left; Steering Pad Turn to Right; Steering Pad Switch (Slide from Left to Right); ...."}
+  ]},
+{ "hdr": "DA60", "rax": "60", "cmd": {"22": "70C3"}, "freq": 60, "filter": { "years": [2019] },
+  "signals": [
+    {"id": "PILOT_RAW_60_70C3",          "path": "ECU",                    "fmt": {            "len": 8,  "max": 255,   "unit": "scalar" }, "name": "Raw first byte of 60 22 70C3", "description": "Captured to learn this reply's layout. Its listed contents: Steering Pad 4 Way Left Switch; Steering Pad 4 Way Lower Switch; Steering Pad 4 Way Right Switch; Steering Pad 4 Way Switch (Touch); Steering Pad 4 Way Upper Switch; Steering Pad Disp Switch; Steering Pad 4 Way Enter Switch; Steering Pad HUD Switch (Lower); Steering Pad HUD Switch (Upper); Steering Pad Turn to Left; Steering Pad Turn to Right; Steering Pad Switch (Slide from Left to Right); ...."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_1",  "path": "ECU.Instrument cluster", "fmt": {"bix": 48,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 1",   "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_2",  "path": "ECU.Instrument cluster", "fmt": {"bix": 64,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 2",   "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_3",  "path": "ECU.Instrument cluster", "fmt": {"bix": 80,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 3",   "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_4",  "path": "ECU.Instrument cluster", "fmt": {"bix": 96,  "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 4",   "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_5",  "path": "ECU.Instrument cluster", "fmt": {"bix": 112, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 5",   "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_6",  "path": "ECU.Instrument cluster", "fmt": {"bix": 128, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 6",   "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_7",  "path": "ECU.Instrument cluster", "fmt": {"bix": 144, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 7",   "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_8",  "path": "ECU.Instrument cluster", "fmt": {"bix": 160, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 8",   "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_9",  "path": "ECU.Instrument cluster", "fmt": {"bix": 176, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 9",   "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_10", "path": "ECU.Instrument cluster", "fmt": {"bix": 192, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 10",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_11", "path": "ECU.Instrument cluster", "fmt": {"bix": 208, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 11",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_12", "path": "ECU.Instrument cluster", "fmt": {"bix": 224, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 12",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_13", "path": "ECU.Instrument cluster", "fmt": {"bix": 240, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 13",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_14", "path": "ECU.Instrument cluster", "fmt": {"bix": 256, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 14",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_15", "path": "ECU.Instrument cluster", "fmt": {"bix": 272, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 15",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_16", "path": "ECU.Instrument cluster", "fmt": {"bix": 288, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 16",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_17", "path": "ECU.Instrument cluster", "fmt": {"bix": 304, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 17",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_18", "path": "ECU.Instrument cluster", "fmt": {"bix": 320, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 18",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_19", "path": "ECU.Instrument cluster", "fmt": {"bix": 336, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 19",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_20", "path": "ECU.Instrument cluster", "fmt": {"bix": 352, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 20",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_21", "path": "ECU.Instrument cluster", "fmt": {"bix": 368, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 21",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_22", "path": "ECU.Instrument cluster", "fmt": {"bix": 384, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 22",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_23", "path": "ECU.Instrument cluster", "fmt": {"bix": 400, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 23",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."},
+    {"id": "PILOT_METER_PAD_SW_SLOT_24", "path": "ECU.Instrument cluster", "fmt": {"bix": 416, "len": 16, "max": 65535, "unit": "hex"    }, "name": "Steering pad switch slot 24",  "description": "Two-byte switch diagnostic code. The slot number follows the record order. Exact switch, contact state and individual bits are unknown."}
   ]},
 { "hdr": "DACB", "dbg": true, "cmd": {"22": "27C6"}, "freq": 120, "filter": { "years": [2019] },
   "signals": [
